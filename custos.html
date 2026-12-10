@@ -64,22 +64,17 @@
     <p class="small muted" style="margin:10px 0 0">Judit pós-pago calculada pelo preço da faixa de R$ 1 mil (o mais caro); se o nosso consumo cair numa faixa maior, sai mais barato. <b>Falta testar a Judit</b> com os 15 clientes: o Escavador já foi validado e traz tudo o que as regras usam; a Judit ainda não.</p>
   </div>
 
-  <h2>Nosso volume</h2>
-  <div class="tablewrap"><table class="vol">
-    <tr><th>De quem se compra</th><th class="n">Por mês</th><th>Passa pela checagem?</th></tr>
-    <tr><td>Pessoa física</td><td class="n">~920</td><td>Sim</td></tr>
-    <tr><td>Empresas de fora</td><td class="n">~160</td><td>Sim</td></tr>
-    <tr><td>Empresas do próprio grupo</td><td class="n">~140</td><td class="muted">Não (processo seria contra nós mesmos)</td></tr>
-    <tr><td>Compras fechadas que passam pela checagem</td><td class="n">~1.080</td><td></td></tr>
-    <tr><td>Margem: cliente consultado na avaliação que não vende</td><td class="n">+ margem</td><td></td></tr>
-    <tr><td>2ª consulta no recebimento do carro (só avisa se surgiu processo novo)</td><td class="n">~1.000</td><td></td></tr>
-    <tr class="best"><td>Requisições por mês (mínimo)</td><td class="n">~2.000</td><td></td></tr>
-  </table></div>
-
   <h2>Simule</h2>
   <div class="card">
     <div class="ctrls">
-      <label>Requisições por mês <input type="number" id="n" value="2000" min="50" step="10"></label>
+      <label>Quando fazer a 1ª consulta
+        <select id="mom">
+          <option value="fechar" selected>Quando a compra está para fechar</option>
+          <option value="avaliacao">Na avaliação (todo carro avaliado)</option>
+        </select></label>
+      <label>Carros avaliados por mês <input type="number" id="aval" value="3400" min="0" step="50"></label>
+      <label>Carros comprados por mês <input type="number" id="comp_n" value="950" min="0" step="10"></label>
+      <label>Margem de desistência <span class="val" id="mgv"></span><input type="range" id="mg" min="0" max="50" step="5" value="10"></label>
       <label>Pacote do pré-pago da Judit
         <select id="pac">
           <option value="5000" selected>R$ 5 mil</option><option value="10000">R$ 10 mil</option>
@@ -89,6 +84,10 @@
       <label>Processos detalhados por caso <span class="val" id="dpv"></span><input type="range" id="dp" min="0" max="10" step="1" value="3"></label>
     </div>
   </div>
+
+  <h2>Nosso volume</h2>
+  <div class="tablewrap"><table class="vol" id="vol"></table></div>
+  <p class="muted small">Apollo, 2026: média de janeiro a agosto de ~3.400 carros avaliados e ~950 comprados por mês (28% de conversão). De julho a outubro, entre ~3.600 e ~4.100 avaliados por mês.</p>
 
   <h2>Comparação</h2>
   <div class="tablewrap"><table id="comp"></table></div>
@@ -128,15 +127,27 @@ const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL',
 const mil = v => brl(v).replace(',00', '').replace('.000', ' mil');
 const PRE = { 5000: [1.50, 1.50], 10000: [1.50, 0.50], 15000: [1.25, 0.25], 50000: [1.09, 0.16], 100000: [0.68, 0.14] };
 function render() {
-  const pac = +$('pac').value, N = Math.max(1, +$('n').value || 1), pj = +$('pj').value / 100, dp = +$('dp').value;
-  const det = pj * dp;                               // processos detalhados por requisição
-  $('pjv').textContent = `${Math.round(pj * 100)}%`; $('dpv').textContent = dp;
+  const pac = +$('pac').value, pj = +$('pj').value / 100, dp = +$('dp').value;
+  const aval = +$('aval').value || 0, compras = +$('comp_n').value || 0, mg = +$('mg').value / 100, mom = $('mom').value;
+  const n1 = Math.round(mom === 'avaliacao' ? aval : compras * (1 + mg));   // 1ª consulta (checagem completa)
+  const n2 = compras;                                                        // 2ª consulta, no recebimento
+  const N = Math.max(1, n1 + n2);
+  const det = n1 * pj * dp;                          // processos detalhados por mês (só na 1ª consulta)
+  $('pjv').textContent = `${Math.round(pj * 100)}%`; $('dpv').textContent = dp; $('mgv').textContent = `${Math.round(mg * 100)}%`;
+  $('mg').closest('label').style.opacity = mom === 'avaliacao' ? .4 : 1;
+  const f = v => Math.round(v).toLocaleString('pt-BR');
+  $('vol').innerHTML = '<tr><th>Consulta</th><th>Quando</th><th class="n">Por mês</th></tr>' +
+    (mom === 'avaliacao'
+      ? `<tr><td>1ª: checagem completa</td><td>na avaliação, todo carro avaliado</td><td class="n">~${f(n1)}</td></tr>`
+      : `<tr><td>1ª: checagem completa</td><td>compra para fechar (${f(compras)} compras + ${Math.round(mg * 100)}% que desistem)</td><td class="n">~${f(n1)}</td></tr>`) +
+    `<tr><td>2ª: só avisa se surgiu processo novo</td><td>no recebimento do carro</td><td class="n">~${f(n2)}</td></tr>` +
+    `<tr class="best"><td>Requisições por mês</td><td></td><td class="n">~${f(N)}</td></tr>`;
   const [pu, pc] = PRE[pac];
   const ops = [
-    { id: 'escP', nome: 'Escavador · proposta', paga: 'mensal, mínimo R$ 2.800', mes: Math.max(2800, N * (2.80 + 0.03 * 2.80 + det * 0.08)) },
-    { id: 'escT', nome: 'Escavador · preço de tabela', paga: 'mensal, pelo uso', mes: N * (3.00 + 0.03 * 3.00 + det * 0.08) },
-    { id: 'jm', nome: 'Judit · anual pós-pago (faixa R$ 1 mil)', paga: 'mensal, pelo uso (contrato anual)', mes: Math.max(1000, N * (1.50 + det * 0.25)) },
-    { id: 'jp', nome: `Judit · pré-pago ${mil(pac)}`, paga: `${mil(pac)} adiantado`, mes: N * (pu + det * pc) },
+    { id: 'escP', nome: 'Escavador · proposta', paga: 'mensal, mínimo R$ 2.800', mes: Math.max(2800, N * 2.80 * 1.03 + det * 0.08) },
+    { id: 'escT', nome: 'Escavador · preço de tabela', paga: 'mensal, pelo uso', mes: N * 3.00 * 1.03 + det * 0.08 },
+    { id: 'jm', nome: 'Judit · anual pós-pago (faixa R$ 1 mil)', paga: 'mensal, pelo uso (contrato anual)', mes: Math.max(1000, N * 1.50 + det * 0.25) },
+    { id: 'jp', nome: `Judit · pré-pago ${mil(pac)}`, paga: `${mil(pac)} adiantado`, mes: N * pu + det * pc },
   ];
   const min = Math.min(...ops.map(o => o.mes));
   const by = id => ops.find(o => o.id === id);
@@ -157,7 +168,7 @@ function render() {
   $('tabPre').innerHTML = '<tr><th>Pacote</th><th>Consulta</th><th>Detalhe</th></tr>' +
     Object.entries(PRE).map(([k, [u, c]]) => `<tr class="${+k === pac ? 'best' : ''}"><td>${mil(+k)}</td><td class="n">${brl(u)}</td><td class="n">${brl(c)}</td></tr>`).join('');
 }
-['pac', 'n', 'pj', 'dp'].forEach(id => $(id).addEventListener('input', render));
+['pac', 'mom', 'aval', 'comp_n', 'mg', 'pj', 'dp'].forEach(id => $(id).addEventListener('input', render));
 render();
 </script>
 </body>
