@@ -32,6 +32,14 @@
   .bar .fill { height:100%; border-radius:6px; }
   .bar .v { text-align:right; font-weight:650; font-variant-numeric:tabular-nums; }
   @media (max-width:640px) { .bar { grid-template-columns:1fr 80px; } .bar .track { grid-column:1 / -1; order:3; } }
+  .ctrls { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; }
+  .ctrls label { display:grid; gap:5px; font-size:13px; font-weight:600; }
+  .ctrls select, .ctrls input[type=number] { font:inherit; padding:7px 9px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); }
+  .ctrls input[type=range] { width:100%; }
+  .ctrls .val { font-weight:400; color:var(--ink-2); }
+  .pacote { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-top:14px; }
+  .pacote div { background:var(--jud-bg); border-radius:10px; padding:10px 12px; }
+  .pacote .k { font-size:12px; color:var(--ink-2); } .pacote .v { font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; }
   .note { background:var(--warn-bg); border-radius:10px; padding:12px 14px; font-size:14px; }
   ul { margin:6px 0; padding-left:20px; } li { margin:3px 0; }
   .tag { display:inline-block; font-size:12px; font-weight:600; padding:1px 8px; border-radius:99px; }
@@ -50,10 +58,19 @@
       <b>Falta testar a Judit</b> com os mesmos 15 clientes: o Escavador já foi validado e traz tudo o que as regras usam; a Judit ainda não.</p>
   </div>
 
-  <h2>Custo por compra (1.000 compras/mês)</h2>
+  <h2>Simule (pré-pago da Judit)</h2>
   <div class="card">
-    <div class="bars" id="bars"></div>
-    <p class="muted small" style="margin:12px 0 0">Inclui a consulta geral do cliente, a 2ª consulta para quem tem muitos processos e o detalhe dos processos dos casos que vão ao Jurídico. Premissas no fim da página.</p>
+    <div class="ctrls">
+      <label>Pacote pré-pago da Judit
+        <select id="pac">
+          <option value="5000">R$ 5 mil</option><option value="10000">R$ 10 mil</option>
+          <option value="15000" selected>R$ 15 mil</option><option value="50000">R$ 50 mil</option><option value="100000">R$ 100 mil</option>
+        </select></label>
+      <label>Compras por mês <input type="number" id="n" value="1000" min="50" step="50"></label>
+      <label>Vão ao Jurídico <span class="val" id="pjv"></span><input type="range" id="pj" min="0" max="100" step="5" value="20"></label>
+      <label>Processos detalhados por caso <span class="val" id="dpv"></span><input type="range" id="dp" min="0" max="10" step="1" value="3"></label>
+    </div>
+    <div class="pacote" id="pacInfo"></div>
   </div>
 
   <h2>Custo por mês conforme o volume</h2>
@@ -74,13 +91,7 @@
     </div>
     <div class="card">
       <h3><span class="tag t-jud">Judit</span> pré-pago (pacotes de crédito)</h3>
-      <div class="tablewrap"><table class="small">
-        <tr><th>Pacote</th><th>Consulta geral*</th><th>Detalhe do processo</th></tr>
-        <tr><td>R$ 5 mil</td><td class="n">R$ 1,50</td><td class="n">R$ 1,50</td></tr>
-        <tr><td>R$ 10 mil</td><td class="n">R$ 1,50</td><td class="n">R$ 0,50</td></tr>
-        <tr class="best"><td>R$ 15 mil</td><td class="n">R$ 1,25</td><td class="n">R$ 0,25</td></tr>
-        <tr><td>R$ 50 mil</td><td class="n">R$ 1,09</td><td class="n">R$ 0,16</td></tr>
-      </table></div>
+      <div class="tablewrap"><table class="small" id="tabPre"></table></div>
       <p class="small muted" style="margin:6px 0 0">* "Consulta histórica Data Lake", cobrada a cada 1.000 processos retornados. Validade dos créditos: não informada.</p>
     </div>
     <div class="card">
@@ -96,44 +107,45 @@
     </div>
   </div>
 
-  <h2>Antes de decidir</h2>
-  <div class="note">
-    <ul>
-      <li><b>Testar a Judit com os 15 clientes</b> e ver se ela traz o que as regras usam: se o cliente é autor ou réu, o tipo do processo (código CNJ), se está ativo e o valor da causa. Pedir créditos de teste, como o Escavador deu R$ 250.</li>
-      <li><b>Confirmar com a Judit</b> se os créditos do pré-pago vencem e se os preços (página de abril/2026) continuam valendo.</li>
-      <li><b>Renegociar o Escavador</b> com esses números: a proposta venceu em 01/12/2026.</li>
-      <li><b>O volume real é chute:</b> as porcentagens abaixo vêm de 15 casos escolhidos a dedo (vários advogados e empresas). O piloto vai mostrar o número real.</li>
-    </ul>
-  </div>
-
-  <h2>Premissas</h2>
-  <ul class="small muted">
-    <li>Uma consulta geral por compra (sem filtro de polo).</li>
-    <li>3% dos clientes têm mais de 100 processos: no Escavador, 2ª consulta só como réu; na Judit, a consulta já cobre até 1.000 processos.</li>
-    <li>20% das compras vão ao Jurídico, e o robô busca o detalhe de 3 processos em cada uma (600 processos a cada 1.000 compras). No Escavador, detalhe = movimentações + envolvidos (R$ 0,08), porque a capa já vem na consulta geral.</li>
-    <li>Fontes: proposta comercial Escavador → GNC (24/11/2026), judit.io/planos-api e judit.io/calculadora-api (abril/2026).</li>
-  </ul>
+  <p class="muted small" style="margin-top:18px">Premissas: uma consulta geral por compra; 3% dos clientes com mais de 100 processos (no Escavador, 2ª consulta só como réu); detalhe só dos processos dos casos que vão ao Jurídico.
+    Falta testar a Judit com os 15 clientes e confirmar se os créditos do pré-pago vencem. Fontes: proposta Escavador (24/11/2026) e judit.io/planos-api (abril/2026).</p>
 </div>
 <script>
+const $ = id => document.getElementById(id);
 const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: v < 100 ? 2 : 0 });
-// custo variável por compra
-const ESC_PROP = 2.80 + 0.03 * 2.80 + 0.6 * 0.08 + 0.02 * 0.10;   // proposta
-const ESC_TAB  = 3.00 + 0.03 * 3.00 + 0.6 * 0.08 + 0.02 * 0.10;   // tabela, sem proposta
-const PRE = { 5000: [1.50, 1.50], 10000: [1.50, 0.50], 15000: [1.25, 0.25], 50000: [1.09, 0.16] };
+const PRE = { 5000: [1.50, 1.50], 10000: [1.50, 0.50], 15000: [1.25, 0.25], 50000: [1.09, 0.16], 100000: [0.68, 0.14] };
 const ANUAL = { 1000: [1.50, 0.25], 3000: [1.13, 0.21], 5000: [1.02, 0.17], 10000: [0.90, 0.15] };
-const opcoes = [
-  { nome: 'Escavador · proposta', cor: 'var(--esc)', mes: n => Math.max(2800, n * ESC_PROP) },
-  { nome: 'Escavador · tabela (R$ 3)', cor: 'var(--esc)', mes: n => n * ESC_TAB },
-  { nome: 'Judit · pré-pago R$ 15 mil', cor: 'var(--jud)', mes: n => n * (PRE[15000][0] + 0.6 * PRE[15000][1]) },
-  { nome: 'Judit · melhor plano anual', cor: 'var(--jud)', mes: n => Math.min(...Object.entries(ANUAL).map(([f, [u, c]]) => Math.max(+f, n * (u + 0.6 * c)))) },
-];
-const N = 1000, max = Math.max(...opcoes.map(o => o.mes(N) / N));
-document.getElementById('bars').innerHTML = opcoes.map(o => { const v = o.mes(N) / N;
-  return `<div class="bar"><span>${o.nome}</span><div class="track"><div class="fill" style="width:${v / max * 100}%;background:${o.cor}"></div></div><span class="v">${brl(v)}</span></div>`; }).join('');
-const vols = [500, 1000, 2000, 2800];
-document.getElementById('vol').innerHTML = `<tr><th>Opção</th>${vols.map(v => `<th class="n">${v.toLocaleString('pt-BR')} compras/mês</th>`).join('')}</tr>` +
-  opcoes.map(o => `<tr>${'<td>' + o.nome + '</td>'}${vols.map(v => { const m = o.mes(v), best = Math.min(...opcoes.map(x => x.mes(v))) === m;
-    return `<td class="n" style="${best ? 'background:var(--jud-bg);font-weight:700' : ''}">${brl(m)}<br><span class="muted small">${brl(m / v)}/compra</span></td>`; }).join('')}</tr>`).join('');
+function render() {
+  const pac = +$('pac').value, N = Math.max(1, +$('n').value || 1), pj = +$('pj').value / 100, dp = +$('dp').value;
+  const det = pj * dp;                         // processos detalhados por compra
+  $('pjv').textContent = `${Math.round(pj * 100)}%`; $('dpv').textContent = dp;
+  const escProp = 2.80 + 0.03 * 2.80 + det * 0.08 + 0.02 * 0.10;
+  const escTab = 3.00 + 0.03 * 3.00 + det * 0.08 + 0.02 * 0.10;
+  const [pu, pc] = PRE[pac], preVar = pu + det * pc;
+  const opcoes = [
+    { nome: 'Escavador · proposta', cor: 'var(--esc)', mes: n => Math.max(2800, n * escProp) },
+    { nome: 'Escavador · tabela (R$ 3)', cor: 'var(--esc)', mes: n => n * escTab },
+    { nome: `Judit · pré-pago ${brl(pac).replace(',00', '')}`, cor: 'var(--jud)', mes: n => n * preVar },
+    { nome: 'Judit · melhor plano anual', cor: 'var(--jud)', mes: n => Math.min(...Object.entries(ANUAL).map(([f, [u, c]]) => Math.max(+f, n * (u + det * c)))) },
+  ];
+  // pacote escolhido
+  const mes = N * preVar, meses = pac / mes;
+  $('pacInfo').innerHTML = `
+    <div><div class="k">Consulta geral</div><div class="v">${brl(pu)}</div></div>
+    <div><div class="k">Detalhe do processo</div><div class="v">${brl(pc)}</div></div>
+    <div><div class="k">Custo por mês</div><div class="v">${brl(mes)}</div></div>
+    <div><div class="k">Custo por compra</div><div class="v">${brl(preVar)}</div></div>
+    <div><div class="k">O pacote dura</div><div class="v">${meses >= 24 ? '24+ meses' : meses.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' meses'}</div></div>`;
+  $('tabPre').innerHTML = '<tr><th>Pacote</th><th>Consulta geral*</th><th>Detalhe do processo</th></tr>' +
+    Object.entries(PRE).map(([k, [u, c]]) => `<tr class="${+k === pac ? 'best' : ''}"><td>${brl(+k).replace(',00', '')}</td><td class="n">${brl(u)}</td><td class="n">${brl(c)}</td></tr>`).join('');
+  // tabela por volume
+  const vols = [...new Set([500, 1000, 2000, 2800, N])].sort((a, b) => a - b);
+  $('vol').innerHTML = `<tr><th>Opção</th>${vols.map(v => `<th class="n">${v.toLocaleString('pt-BR')} compras/mês${v === N ? ' ◂' : ''}</th>`).join('')}</tr>` +
+    opcoes.map(o => `<tr><td>${o.nome}</td>${vols.map(v => { const m = o.mes(v), best = Math.min(...opcoes.map(x => x.mes(v))) === m;
+      return `<td class="n" style="${best ? 'background:var(--jud-bg);font-weight:700' : ''}">${brl(m)}<br><span class="muted small">${brl(m / v)}/compra</span></td>`; }).join('')}</tr>`).join('');
+}
+['pac', 'n', 'pj', 'dp'].forEach(id => $(id).addEventListener('input', render));
+render();
 </script>
 </body>
 </html>
