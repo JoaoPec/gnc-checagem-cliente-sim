@@ -54,7 +54,7 @@
   <div class="card verdict" style="margin-top:18px">
     <h3>Resumo</h3>
     <p style="margin:0">Pelos preços públicos, a <b class="jud">Judit custa cerca de metade do Escavador</b> em qualquer volume:
-      com 1.000 compras/mês, <b>~R$ 1,40 por compra</b> (pré-pago de R$ 15 mil) contra <b>~R$ 2,93</b> (proposta do Escavador).
+      com 1.000 requisições/mês, <b>~R$ 1,40 por requisição</b> (pré-pago de R$ 15 mil) contra <b>~R$ 2,93</b> (proposta do Escavador).
       <b>Falta testar a Judit</b> com os mesmos 15 clientes: o Escavador já foi validado e traz tudo o que as regras usam; a Judit ainda não.</p>
   </div>
 
@@ -66,7 +66,7 @@
           <option value="5000">R$ 5 mil</option><option value="10000">R$ 10 mil</option>
           <option value="15000" selected>R$ 15 mil</option><option value="50000">R$ 50 mil</option><option value="100000">R$ 100 mil</option>
         </select></label>
-      <label>Compras por mês <input type="number" id="n" value="1000" min="50" step="50"></label>
+      <label>Requisições por mês <input type="number" id="n" value="1000" min="50" step="50"></label>
       <label>Vão ao Jurídico <span class="val" id="pjv"></span><input type="range" id="pj" min="0" max="100" step="5" value="20"></label>
       <label>Processos detalhados por caso <span class="val" id="dpv"></span><input type="range" id="dp" min="0" max="10" step="1" value="3"></label>
     </div>
@@ -115,7 +115,7 @@ const PRE = { 5000: [1.50, 1.50], 10000: [1.50, 0.50], 15000: [1.25, 0.25], 5000
 const ANUAL = { 1000: [1.50, 0.25], 3000: [1.13, 0.21], 5000: [1.02, 0.17], 10000: [0.90, 0.15] };
 function render() {
   const pac = +$('pac').value, N = Math.max(1, +$('n').value || 1), pj = +$('pj').value / 100, dp = +$('dp').value;
-  const det = pj * dp;                         // processos detalhados por compra
+  const det = pj * dp;                         // processos detalhados por requisição
   $('pjv').textContent = `${Math.round(pj * 100)}%`; $('dpv').textContent = dp;
   const escProp = 2.80 + 0.03 * 2.80 + det * 0.08 + 0.02 * 0.10;
   const escTab = 3.00 + 0.03 * 3.00 + det * 0.08 + 0.02 * 0.10;
@@ -132,15 +132,15 @@ function render() {
     <div><div class="k">Consulta geral</div><div class="v">${brl(pu)}</div></div>
     <div><div class="k">Detalhe do processo</div><div class="v">${brl(pc)}</div></div>
     <div><div class="k">Custo por mês</div><div class="v">${brl(mes)}</div></div>
-    <div><div class="k">Custo por compra</div><div class="v">${brl(preVar)}</div></div>
+    <div><div class="k">Custo por requisição</div><div class="v">${brl(preVar)}</div></div>
     <div><div class="k">O pacote dura</div><div class="v">${meses >= 24 ? '24+ meses' : meses.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' meses'}</div></div>`;
   $('tabPre').innerHTML = '<tr><th>Pacote</th><th>Consulta geral*</th><th>Detalhe do processo</th></tr>' +
     Object.entries(PRE).map(([k, [u, c]]) => `<tr class="${+k === pac ? 'best' : ''}"><td>${brl(+k).replace(',00', '')}</td><td class="n">${brl(u)}</td><td class="n">${brl(c)}</td></tr>`).join('');
   // tabela por volume
   const vols = [...new Set([500, 1000, 2000, 2800, N])].sort((a, b) => a - b);
-  $('vol').innerHTML = `<tr><th>Opção</th>${vols.map(v => `<th class="n">${v.toLocaleString('pt-BR')} compras/mês${v === N ? ' ◂' : ''}</th>`).join('')}</tr>` +
+  $('vol').innerHTML = `<tr><th>Opção</th>${vols.map(v => `<th class="n">${v.toLocaleString('pt-BR')} requisições/mês${v === N ? ' ◂' : ''}</th>`).join('')}</tr>` +
     opcoes.map(o => `<tr><td>${o.nome}</td>${vols.map(v => { const m = o.mes(v), best = Math.min(...opcoes.map(x => x.mes(v))) === m;
-      return `<td class="n" style="${best ? 'background:var(--jud-bg);font-weight:700' : ''}">${brl(m)}<br><span class="muted small">${brl(m / v)}/compra</span></td>`; }).join('')}</tr>`).join('');
+      return `<td class="n" style="${best ? 'background:var(--jud-bg);font-weight:700' : ''}">${brl(m)}<br><span class="muted small">${brl(m / v)}/requisição</span></td>`; }).join('')}</tr>`).join('');
 }
 ['pac', 'n', 'pj', 'dp'].forEach(id => $(id).addEventListener('input', render));
 render();
