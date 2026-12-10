@@ -61,7 +61,7 @@
     <h3>Resumo</h3>
     <p style="margin:0" id="resumo"></p>
     <div class="tres" id="tres"></div>
-    <p class="small muted" style="margin:10px 0 0"><b>Falta testar a Judit</b> com os 15 clientes: o Escavador já foi validado e traz tudo o que as regras usam; a Judit ainda não.</p>
+    <p class="small muted" style="margin:10px 0 0">Judit pós-pago calculada pelo preço da faixa de R$ 1 mil (o mais caro); se o nosso consumo cair numa faixa maior, sai mais barato. <b>Falta testar a Judit</b> com os 15 clientes: o Escavador já foi validado e traz tudo o que as regras usam; a Judit ainda não.</p>
   </div>
 
   <h2>Nosso volume</h2>
@@ -104,13 +104,12 @@
       </ul>
     </div>
     <div class="card" style="border:2px solid var(--jud)">
-      <h3><span class="tag t-jud">Judit</span> mensal (franquia de R$ 1.000)</h3>
+      <h3><span class="tag t-jud">Judit</span> anual pós-pago (faixa R$ 1 mil/mês)</h3>
       <ul class="small">
-        <li>Paga <b>R$ 1.000 por mês</b> e ganha R$ 1.000 de crédito</li>
+        <li>Paga <b>todo mês, pelo uso</b>, sem adiantar; contrato de 12 meses</li>
         <li><b>Consulta do cliente: R$ 1,50</b> · detalhe de um processo: <b>R$ 0,25</b></li>
-        <li>A franquia cobre ~600 requisições; <b>o que passar é cobrado no mesmo preço</b>, sem multa</li>
-        <li>Sem pagamento adiantado; contrato anual</li>
-        <li class="muted">A perguntar: crédito que sobra passa para o mês seguinte? Tem multa se cancelar?</li>
+        <li>O preço muda conforme a <b>faixa de consumo mensal</b> (R$ 1 mil, 3 mil, 5 mil…); nas faixas maiores a consulta fica mais barata</li>
+        <li class="muted">O site não diz: se R$ 1 mil é um mínimo mensal, como é cobrado o que passar da faixa, se o saldo acumula e se há multa. Confirmar com a Judit.</li>
       </ul>
     </div>
     <div class="card">
@@ -133,7 +132,7 @@ function render() {
   const ops = [
     { id: 'escP', nome: 'Escavador · proposta', paga: 'mensal, mínimo R$ 2.800', mes: Math.max(2800, N * (2.80 + 0.03 * 2.80 + det * 0.08)) },
     { id: 'escT', nome: 'Escavador · preço de tabela', paga: 'mensal, pelo uso', mes: N * (3.00 + 0.03 * 3.00 + det * 0.08) },
-    { id: 'jm', nome: 'Judit · mensal (franquia R$ 1.000)', paga: 'mensal: R$ 1.000 + o que passar', mes: Math.max(1000, N * (1.50 + det * 0.25)) },
+    { id: 'jm', nome: 'Judit · anual pós-pago (faixa R$ 1 mil)', paga: 'mensal, pelo uso (contrato anual)', mes: Math.max(1000, N * (1.50 + det * 0.25)) },
     { id: 'jp', nome: `Judit · pré-pago ${mil(pac)}`, paga: `${mil(pac)} adiantado`, mes: N * (pu + det * pc) },
   ];
   const min = Math.min(...ops.map(o => o.mes));
@@ -141,13 +140,13 @@ function render() {
   const durap = pac / by('jp').mes;
   // resumo
   const eco = (by('escP').mes - by('jm').mes) * 12;
-  $('resumo').innerHTML = `Com <b>${N.toLocaleString('pt-BR')} requisições por mês</b>, a <b class="jud">Judit mensal</b> sai
+  $('resumo').innerHTML = `Com <b>${N.toLocaleString('pt-BR')} requisições por mês</b>, a <b class="jud">Judit pós-pago</b> sai
     ${eco > 0 ? `<b class="jud">${brl(eco)} por ano mais barata</b> que` : `<b class="esc">${brl(-eco)} por ano mais cara</b> que`} o Escavador, sem pagar nada adiantado.`;
   const card = (o, t, extra, rec) => `<div class="opc${rec ? ' rec' : ''}"><div class="t">${t}${rec ? '<span class="rec-tag">recomendado</span>' : ''}</div>
     <div class="big ${o.id.startsWith('esc') ? 'esc' : 'jud'}">${brl(o.mes)}<span class="small muted" style="font-weight:400">/mês</span></div>
     <div class="sub">${brl(o.mes / N)} por requisição · ${extra}</div></div>`;
   $('tres').innerHTML = card(by('escP'), 'Escavador', 'mínimo R$ 2.800/mês') +
-    card(by('jm'), 'Judit mensal', 'R$ 1.000 + excedente, sem adiantar', true) +
+    card(by('jm'), 'Judit pós-pago', 'paga por mês, sem adiantar', true) +
     card(by('jp'), `Judit pré-pago ${mil(pac)}`, `paga ${mil(pac)} adiantado · dura ~${durap >= 24 ? '24+' : durap.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} meses`);
   // tabela
   $('comp').innerHTML = '<tr><th>Opção</th><th>Como paga</th><th class="n">Por mês</th><th class="n">Por requisição</th><th class="n">Por ano</th></tr>' +
