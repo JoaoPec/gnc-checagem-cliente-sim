@@ -44,6 +44,12 @@
   ul { margin:6px 0; padding-left:20px; } li { margin:3px 0; }
   .tag { display:inline-block; font-size:12px; font-weight:600; padding:1px 8px; border-radius:99px; }
   .t-esc { background:var(--esc-bg); color:var(--esc); } .t-jud { background:var(--jud-bg); color:var(--jud); }
+  .tres { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-top:14px; }
+  .opc { border-radius:12px; padding:14px 16px; border:1px solid var(--line); background:var(--surface); }
+  .opc.rec { border:2px solid var(--jud); }
+  .opc .t { font-weight:650; font-size:14px; } .opc .sub { font-size:12.5px; color:var(--ink-2); }
+  .opc .big { margin:6px 0 2px; } .rec-tag { display:inline-block; font-size:11.5px; font-weight:700; color:#fff; background:var(--jud); border-radius:99px; padding:1px 8px; margin-left:6px; }
+  .vol td.n, .vol th.n { text-align:right; }
 </style>
 </head>
 <body>
@@ -54,95 +60,100 @@
   <div class="card verdict" style="margin-top:18px">
     <h3>Resumo</h3>
     <p style="margin:0" id="resumo"></p>
-    <p style="margin:6px 0 0"><b>Falta testar a Judit</b> com os mesmos 15 clientes: o Escavador já foi validado e traz tudo o que as regras usam; a Judit ainda não.</p>
+    <div class="tres" id="tres"></div>
+    <p class="small muted" style="margin:10px 0 0"><b>Falta testar a Judit</b> com os 15 clientes: o Escavador já foi validado e traz tudo o que as regras usam; a Judit ainda não.</p>
   </div>
 
-  <h2>Simule (pré-pago da Judit)</h2>
+  <h2>Nosso volume</h2>
+  <div class="tablewrap"><table class="vol">
+    <tr><th>De quem se compra</th><th class="n">Por mês</th><th>Passa pela checagem?</th></tr>
+    <tr><td>Pessoa física</td><td class="n">~920</td><td>Sim</td></tr>
+    <tr><td>Empresas de fora</td><td class="n">~160</td><td>Sim</td></tr>
+    <tr><td>Empresas do próprio grupo</td><td class="n">~140</td><td class="muted">Não (processo seria contra nós mesmos)</td></tr>
+    <tr class="best"><td>Requisições por mês</td><td class="n">~1.080</td><td></td></tr>
+  </table></div>
+
+  <h2>Simule</h2>
   <div class="card">
     <div class="ctrls">
-      <label>Pacote pré-pago da Judit
+      <label>Requisições por mês <input type="number" id="n" value="1080" min="50" step="10"></label>
+      <label>Pacote do pré-pago da Judit
         <select id="pac">
           <option value="5000" selected>R$ 5 mil</option><option value="10000">R$ 10 mil</option>
           <option value="15000">R$ 15 mil</option><option value="50000">R$ 50 mil</option><option value="100000">R$ 100 mil</option>
         </select></label>
-      <label>Requisições por mês <input type="number" id="n" value="1000" min="50" step="50"></label>
       <label>Vão ao Jurídico <span class="val" id="pjv"></span><input type="range" id="pj" min="0" max="100" step="5" value="20"></label>
       <label>Processos detalhados por caso <span class="val" id="dpv"></span><input type="range" id="dp" min="0" max="10" step="1" value="3"></label>
     </div>
-    <div class="pacote" id="pacInfo"></div>
   </div>
 
-  <h2>Custo por mês conforme o volume</h2>
-  <div class="tablewrap"><table id="vol"></table></div>
-  <p class="muted small">Melhor opção de cada volume destacada em verde. No Escavador há mínimo de R$ 2.800/mês.</p>
+  <h2>Comparação</h2>
+  <div class="tablewrap"><table id="comp"></table></div>
+  <p class="muted small">A opção mais barata fica em verde. "Detalhe" é buscar as movimentações dos processos dos casos que vão ao Jurídico.</p>
 
   <h2>O que cada um cobra</h2>
   <div class="grid">
     <div class="card">
       <h3><span class="tag t-esc">Escavador</span> proposta comercial</h3>
       <ul class="small">
-        <li><b>Consulta geral</b> (todos os processos do CPF/CNPJ): <b>R$ 2,80</b> até 200 processos + R$ 0,05 a cada 200</li>
-        <li><b>Detalhe de um processo</b>: capa, movimentações ou envolvidos, <b>R$ 0,04</b> cada</li>
-        <li>Mínimo mensal <b>R$ 2.800</b> (o consumo é abatido); contrato de 12 meses; multa de 10% do restante</li>
-        <li>Preço de tabela (fora da proposta): <b>R$ 3,00</b> por consulta</li>
-        <li>Para cliente com mais de 100 processos, o robô faz uma 2ª consulta só como réu (+R$ 2,80)</li>
+        <li><b>Consulta do cliente</b> (todos os processos do CPF/CNPJ): <b>R$ 2,80</b></li>
+        <li><b>Detalhe de um processo</b>: <b>R$ 0,08</b> (movimentações + envolvidos)</li>
+        <li>Paga <b>no mínimo R$ 2.800 por mês</b>, mesmo usando menos</li>
+        <li>Contrato de 12 meses; multa de 10% do restante se cancelar</li>
+        <li>Fora da proposta (preço de tabela): R$ 3,00 por consulta</li>
+      </ul>
+    </div>
+    <div class="card" style="border:2px solid var(--jud)">
+      <h3><span class="tag t-jud">Judit</span> mensal (franquia de R$ 1.000)</h3>
+      <ul class="small">
+        <li>Paga <b>R$ 1.000 por mês</b> e ganha R$ 1.000 de crédito</li>
+        <li><b>Consulta do cliente: R$ 1,50</b> · detalhe de um processo: <b>R$ 0,25</b></li>
+        <li>A franquia cobre ~600 requisições; <b>o que passar é cobrado no mesmo preço</b>, sem multa</li>
+        <li>Sem pagamento adiantado; contrato anual</li>
+        <li class="muted">A perguntar: crédito que sobra passa para o mês seguinte? Tem multa se cancelar?</li>
       </ul>
     </div>
     <div class="card">
-      <h3><span class="tag t-jud">Judit</span> pré-pago (pacotes de crédito)</h3>
+      <h3><span class="tag t-jud">Judit</span> pré-pago (pacote de créditos)</h3>
       <div class="tablewrap"><table class="small" id="tabPre"></table></div>
-      <p class="small muted" style="margin:6px 0 0">* "Consulta histórica Data Lake", cobrada a cada 1.000 processos retornados. Validade dos créditos: não informada.</p>
-    </div>
-    <div class="card">
-      <h3><span class="tag t-jud">Judit</span> plano anual (calculadora)</h3>
-      <div class="tablewrap"><table class="small">
-        <tr><th>Franquia/mês</th><th>Consulta geral</th><th>Detalhe</th></tr>
-        <tr><td>R$ 1.000</td><td class="n">R$ 1,50</td><td class="n">R$ 0,25</td></tr>
-        <tr><td>R$ 3.000</td><td class="n">R$ 1,13</td><td class="n">R$ 0,21</td></tr>
-        <tr><td>R$ 5.000</td><td class="n">R$ 1,02</td><td class="n">R$ 0,17</td></tr>
-        <tr><td>R$ 10.000</td><td class="n">R$ 0,90</td><td class="n">R$ 0,15</td></tr>
-      </table></div>
-      <p class="small muted" style="margin:6px 0 0">Paga a franquia todo mês, mesmo sem usar; o que passar é cobrado no mesmo preço.</p>
+      <p class="small muted" style="margin:6px 0 0">Paga o pacote inteiro adiantado e vai gastando. Validade dos créditos: não informada.</p>
     </div>
   </div>
-
 </div>
 <script>
 const $ = id => document.getElementById(id);
 const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: v < 100 ? 2 : 0 });
+const mil = v => brl(v).replace(',00', '').replace('.000', ' mil');
 const PRE = { 5000: [1.50, 1.50], 10000: [1.50, 0.50], 15000: [1.25, 0.25], 50000: [1.09, 0.16], 100000: [0.68, 0.14] };
-const ANUAL = { 1000: [1.50, 0.25], 3000: [1.13, 0.21], 5000: [1.02, 0.17], 10000: [0.90, 0.15] };
 function render() {
   const pac = +$('pac').value, N = Math.max(1, +$('n').value || 1), pj = +$('pj').value / 100, dp = +$('dp').value;
-  const det = pj * dp;                         // processos detalhados por requisição
+  const det = pj * dp;                               // processos detalhados por requisição
   $('pjv').textContent = `${Math.round(pj * 100)}%`; $('dpv').textContent = dp;
-  const escProp = 2.80 + 0.03 * 2.80 + det * 0.08 + 0.02 * 0.10;
-  const escTab = 3.00 + 0.03 * 3.00 + det * 0.08 + 0.02 * 0.10;
-  const [pu, pc] = PRE[pac], preVar = pu + det * pc;
-  const opcoes = [
-    { nome: 'Escavador · proposta', cor: 'var(--esc)', mes: n => Math.max(2800, n * escProp) },
-    { nome: 'Escavador · tabela (R$ 3)', cor: 'var(--esc)', mes: n => n * escTab },
-    { nome: `Judit · pré-pago ${brl(pac).replace(',00', '')}`, cor: 'var(--jud)', mes: n => n * preVar },
+  const [pu, pc] = PRE[pac];
+  const ops = [
+    { id: 'escP', nome: 'Escavador · proposta', paga: 'mensal, mínimo R$ 2.800', mes: Math.max(2800, N * (2.80 + 0.03 * 2.80 + det * 0.08)) },
+    { id: 'escT', nome: 'Escavador · preço de tabela', paga: 'mensal, pelo uso', mes: N * (3.00 + 0.03 * 3.00 + det * 0.08) },
+    { id: 'jm', nome: 'Judit · mensal (franquia R$ 1.000)', paga: 'mensal: R$ 1.000 + o que passar', mes: Math.max(1000, N * (1.50 + det * 0.25)) },
+    { id: 'jp', nome: `Judit · pré-pago ${mil(pac)}`, paga: `${mil(pac)} adiantado`, mes: N * (pu + det * pc) },
   ];
-  // pacote escolhido
-  const mes = N * preVar, meses = pac / mes;
-  $('pacInfo').innerHTML = `
-    <div><div class="k">Consulta geral</div><div class="v">${brl(pu)}</div></div>
-    <div><div class="k">Detalhe do processo</div><div class="v">${brl(pc)}</div></div>
-    <div><div class="k">Custo por mês</div><div class="v">${brl(mes)}</div></div>
-    <div><div class="k">Custo por requisição</div><div class="v">${brl(preVar)}</div></div>
-    <div><div class="k">O pacote dura</div><div class="v">${meses >= 24 ? '24+ meses' : meses.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' meses'}</div></div>`;
-  $('tabPre').innerHTML = '<tr><th>Pacote</th><th>Consulta geral*</th><th>Detalhe do processo</th></tr>' +
-    Object.entries(PRE).map(([k, [u, c]]) => `<tr class="${+k === pac ? 'best' : ''}"><td>${brl(+k).replace(',00', '')}</td><td class="n">${brl(u)}</td><td class="n">${brl(c)}</td></tr>`).join('');
-  const esc = opcoes[0].mes(N) / N, eco = 1 - preVar / esc;
-  $('resumo').innerHTML = `Com <b>${N.toLocaleString('pt-BR')} requisições/mês</b>, o pré-pago de <b>${brl(pac).replace(',00', '')}</b> da Judit sai a
-    <b class="jud">${brl(preVar)} por requisição</b>, contra <b class="esc">${brl(esc)}</b> na proposta do Escavador:
-    ${eco > 0 ? `<b class="jud">${Math.round(eco * 100)}% mais barato</b>` : `<b class="esc">${Math.round(-eco * 100)}% mais caro</b>`}.`;
-  // tabela por volume
-  const vols = [...new Set([500, 1000, 2000, 2800, N])].sort((a, b) => a - b);
-  $('vol').innerHTML = `<tr><th>Opção</th>${vols.map(v => `<th class="n">${v.toLocaleString('pt-BR')} requisições/mês${v === N ? ' ◂' : ''}</th>`).join('')}</tr>` +
-    opcoes.map(o => `<tr><td>${o.nome}</td>${vols.map(v => { const m = o.mes(v), best = Math.min(...opcoes.map(x => x.mes(v))) === m;
-      return `<td class="n" style="${best ? 'background:var(--jud-bg);font-weight:700' : ''}">${brl(m)}<br><span class="muted small">${brl(m / v)}/requisição</span></td>`; }).join('')}</tr>`).join('');
+  const min = Math.min(...ops.map(o => o.mes));
+  const by = id => ops.find(o => o.id === id);
+  const durap = pac / by('jp').mes;
+  // resumo
+  const eco = (by('escP').mes - by('jm').mes) * 12;
+  $('resumo').innerHTML = `Com <b>${N.toLocaleString('pt-BR')} requisições por mês</b>, a <b class="jud">Judit mensal</b> sai
+    ${eco > 0 ? `<b class="jud">${brl(eco)} por ano mais barata</b> que` : `<b class="esc">${brl(-eco)} por ano mais cara</b> que`} o Escavador, sem pagar nada adiantado.`;
+  const card = (o, t, extra, rec) => `<div class="opc${rec ? ' rec' : ''}"><div class="t">${t}${rec ? '<span class="rec-tag">recomendado</span>' : ''}</div>
+    <div class="big ${o.id.startsWith('esc') ? 'esc' : 'jud'}">${brl(o.mes)}<span class="small muted" style="font-weight:400">/mês</span></div>
+    <div class="sub">${brl(o.mes / N)} por requisição · ${extra}</div></div>`;
+  $('tres').innerHTML = card(by('escP'), 'Escavador', 'mínimo R$ 2.800/mês') +
+    card(by('jm'), 'Judit mensal', 'R$ 1.000 + excedente, sem adiantar', true) +
+    card(by('jp'), `Judit pré-pago ${mil(pac)}`, `paga ${mil(pac)} adiantado · dura ~${durap >= 24 ? '24+' : durap.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} meses`);
+  // tabela
+  $('comp').innerHTML = '<tr><th>Opção</th><th>Como paga</th><th class="n">Por mês</th><th class="n">Por requisição</th><th class="n">Por ano</th></tr>' +
+    ops.map(o => `<tr class="${o.mes === min ? 'best' : ''}"><td>${o.nome}</td><td>${o.paga}</td><td class="n">${brl(o.mes)}</td><td class="n">${brl(o.mes / N)}</td><td class="n">${brl(o.mes * 12)}</td></tr>`).join('');
+  $('tabPre').innerHTML = '<tr><th>Pacote</th><th>Consulta</th><th>Detalhe</th></tr>' +
+    Object.entries(PRE).map(([k, [u, c]]) => `<tr class="${+k === pac ? 'best' : ''}"><td>${mil(+k)}</td><td class="n">${brl(u)}</td><td class="n">${brl(c)}</td></tr>`).join('');
 }
 ['pac', 'n', 'pj', 'dp'].forEach(id => $(id).addEventListener('input', render));
 render();
