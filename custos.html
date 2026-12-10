@@ -74,7 +74,7 @@
 
   <h2>Custo por mês conforme o volume</h2>
   <div class="tablewrap"><table id="vol"></table></div>
-  <p class="muted small">Melhor opção de cada volume destacada em verde. No Escavador há mínimo de R$ 2.800/mês; nos planos anuais da Judit paga-se a franquia mesmo sem usar.</p>
+  <p class="muted small">Melhor opção de cada volume destacada em verde. No Escavador há mínimo de R$ 2.800/mês.</p>
 
   <h2>O que cada um cobra</h2>
   <div class="grid">
@@ -123,7 +123,6 @@ function render() {
     { nome: 'Escavador · proposta', cor: 'var(--esc)', mes: n => Math.max(2800, n * escProp) },
     { nome: 'Escavador · tabela (R$ 3)', cor: 'var(--esc)', mes: n => n * escTab },
     { nome: `Judit · pré-pago ${brl(pac).replace(',00', '')}`, cor: 'var(--jud)', mes: n => n * preVar },
-    { nome: 'Judit · melhor plano anual', cor: 'var(--jud)', mes: n => Math.min(...Object.entries(ANUAL).map(([f, [u, c]]) => Math.max(+f, n * (u + det * c)))) },
   ];
   // pacote escolhido
   const mes = N * preVar, meses = pac / mes;
