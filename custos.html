@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Escavador × Judit: custo da checagem jurídica do cliente</title>
+<style>
+  :root { --page:#f6f7f9; --surface:#fff; --ink:#191919; --ink-2:#5f6368; --line:#e3e5e8; --soft:#f1f3f5;
+    --esc:#c0392b; --esc-bg:#fdecec; --jud:#0a8f1f; --jud-bg:#e7f6ea; --warn:#9a6a00; --warn-bg:#fff5da; --accent:#257de0; }
+  @media (prefers-color-scheme: dark) { :root { --page:#0b0b0b; --surface:#181818; --ink:#efefef; --ink-2:#a3a3a3; --line:#2e2e2e; --soft:#222;
+    --esc:#eb6263; --esc-bg:#3a1717; --jud:#2fc24a; --jud-bg:#10301a; --warn:#fbb315; --warn-bg:#33290d; --accent:#338ced; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .wrap { max-width:1000px; margin:0 auto; padding:28px 22px 60px; }
+  h1 { font-size:24px; margin:0 0 4px; } h2 { font-size:18px; margin:34px 0 10px; } h3 { font-size:15px; margin:0 0 6px; }
+  .muted { color:var(--ink-2); } .small { font-size:13px; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px 18px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
+  .big { font-size:34px; font-weight:750; font-variant-numeric:tabular-nums; line-height:1.1; }
+  .esc { color:var(--esc); } .jud { color:var(--jud); }
+  .verdict { border-left:5px solid var(--jud); }
+  table { width:100%; border-collapse:collapse; font-size:14px; background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  th { background:var(--soft); font-size:13px; color:var(--ink-2); font-weight:600; }
+  td.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  tr.best td { background:var(--jud-bg); font-weight:600; }
+  .tablewrap { overflow-x:auto; }
+  .bars { display:grid; gap:10px; margin-top:6px; }
+  .bar { display:grid; grid-template-columns:210px 1fr 90px; gap:10px; align-items:center; font-size:14px; }
+  .bar .track { background:var(--soft); border-radius:6px; height:22px; overflow:hidden; }
+  .bar .fill { height:100%; border-radius:6px; }
+  .bar .v { text-align:right; font-weight:650; font-variant-numeric:tabular-nums; }
+  @media (max-width:640px) { .bar { grid-template-columns:1fr 80px; } .bar .track { grid-column:1 / -1; order:3; } }
+  .note { background:var(--warn-bg); border-radius:10px; padding:12px 14px; font-size:14px; }
+  ul { margin:6px 0; padding-left:20px; } li { margin:3px 0; }
+  .tag { display:inline-block; font-size:12px; font-weight:600; padding:1px 8px; border-radius:99px; }
+  .t-esc { background:var(--esc-bg); color:var(--esc); } .t-jud { background:var(--jud-bg); color:var(--jud); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Escavador × Judit: quanto custa a checagem jurídica do cliente</h1>
+  <p class="muted">Compra de seminovos · comparação de preços em 10/12/2026 · RPA / Tecnologia</p>
+
+  <div class="card verdict" style="margin-top:18px">
+    <h3>Resumo</h3>
+    <p style="margin:0">Pelos preços públicos, a <b class="jud">Judit custa cerca de metade do Escavador</b> em qualquer volume:
+      com 1.000 compras/mês, <b>~R$ 1,40 por compra</b> (pré-pago de R$ 15 mil) contra <b>~R$ 2,93</b> (proposta do Escavador).
+      <b>Falta testar a Judit</b> com os mesmos 15 clientes: o Escavador já foi validado e traz tudo o que as regras usam; a Judit ainda não.</p>
+  </div>
+
+  <h2>Custo por compra (1.000 compras/mês)</h2>
+  <div class="card">
+    <div class="bars" id="bars"></div>
+    <p class="muted small" style="margin:12px 0 0">Inclui a consulta geral do cliente, a 2ª consulta para quem tem muitos processos e o detalhe dos processos dos casos que vão ao Jurídico. Premissas no fim da página.</p>
+  </div>
+
+  <h2>Custo por mês conforme o volume</h2>
+  <div class="tablewrap"><table id="vol"></table></div>
+  <p class="muted small">Melhor opção de cada volume destacada em verde. No Escavador há mínimo de R$ 2.800/mês; nos planos anuais da Judit paga-se a franquia mesmo sem usar.</p>
+
+  <h2>O que cada um cobra</h2>
+  <div class="grid">
+    <div class="card">
+      <h3><span class="tag t-esc">Escavador</span> proposta comercial (vencida em 01/12/2026)</h3>
+      <ul class="small">
+        <li><b>Consulta geral</b> (todos os processos do CPF/CNPJ): <b>R$ 2,80</b> até 200 processos + R$ 0,05 a cada 200</li>
+        <li><b>Detalhe de um processo</b>: capa, movimentações ou envolvidos, <b>R$ 0,04</b> cada</li>
+        <li>Mínimo mensal <b>R$ 2.800</b> (o consumo é abatido); contrato de 12 meses; multa de 10% do restante</li>
+        <li>Sem a proposta assinada: <b>R$ 3,00</b> por consulta (é o que pagamos nos testes)</li>
+        <li>Para cliente com mais de 100 processos, o robô faz uma 2ª consulta só como réu (+R$ 2,80)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="tag t-jud">Judit</span> pré-pago (pacotes de crédito)</h3>
+      <div class="tablewrap"><table class="small">
+        <tr><th>Pacote</th><th>Consulta geral*</th><th>Detalhe do processo</th></tr>
+        <tr><td>R$ 5 mil</td><td class="n">R$ 1,50</td><td class="n">R$ 1,50</td></tr>
+        <tr><td>R$ 10 mil</td><td class="n">R$ 1,50</td><td class="n">R$ 0,50</td></tr>
+        <tr class="best"><td>R$ 15 mil</td><td class="n">R$ 1,25</td><td class="n">R$ 0,25</td></tr>
+        <tr><td>R$ 50 mil</td><td class="n">R$ 1,09</td><td class="n">R$ 0,16</td></tr>
+      </table></div>
+      <p class="small muted" style="margin:6px 0 0">* "Consulta histórica Data Lake", cobrada a cada 1.000 processos retornados. Validade dos créditos: não informada.</p>
+    </div>
+    <div class="card">
+      <h3><span class="tag t-jud">Judit</span> plano anual (calculadora)</h3>
+      <div class="tablewrap"><table class="small">
+        <tr><th>Franquia/mês</th><th>Consulta geral</th><th>Detalhe</th></tr>
+        <tr><td>R$ 1.000</td><td class="n">R$ 1,50</td><td class="n">R$ 0,25</td></tr>
+        <tr><td>R$ 3.000</td><td class="n">R$ 1,13</td><td class="n">R$ 0,21</td></tr>
+        <tr><td>R$ 5.000</td><td class="n">R$ 1,02</td><td class="n">R$ 0,17</td></tr>
+        <tr><td>R$ 10.000</td><td class="n">R$ 0,90</td><td class="n">R$ 0,15</td></tr>
+      </table></div>
+      <p class="small muted" style="margin:6px 0 0">Paga a franquia todo mês, mesmo sem usar; o que passar é cobrado no mesmo preço.</p>
+    </div>
+  </div>
+
+  <h2>Antes de decidir</h2>
+  <div class="note">
+    <ul>
+      <li><b>Testar a Judit com os 15 clientes</b> e ver se ela traz o que as regras usam: se o cliente é autor ou réu, o tipo do processo (código CNJ), se está ativo e o valor da causa. Pedir créditos de teste, como o Escavador deu R$ 250.</li>
+      <li><b>Confirmar com a Judit</b> se os créditos do pré-pago vencem e se os preços (página de abril/2026) continuam valendo.</li>
+      <li><b>Renegociar o Escavador</b> com esses números: a proposta venceu em 01/12/2026.</li>
+      <li><b>O volume real é chute:</b> as porcentagens abaixo vêm de 15 casos escolhidos a dedo (vários advogados e empresas). O piloto vai mostrar o número real.</li>
+    </ul>
+  </div>
+
+  <h2>Premissas</h2>
+  <ul class="small muted">
+    <li>Uma consulta geral por compra (sem filtro de polo).</li>
+    <li>3% dos clientes têm mais de 100 processos: no Escavador, 2ª consulta só como réu; na Judit, a consulta já cobre até 1.000 processos.</li>
+    <li>20% das compras vão ao Jurídico, e o robô busca o detalhe de 3 processos em cada uma (600 processos a cada 1.000 compras). No Escavador, detalhe = movimentações + envolvidos (R$ 0,08), porque a capa já vem na consulta geral.</li>
+    <li>Fontes: proposta comercial Escavador → GNC (24/11/2026), judit.io/planos-api e judit.io/calculadora-api (abril/2026).</li>
+  </ul>
+</div>
+<script>
+const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: v < 100 ? 2 : 0 });
+// custo variável por compra
+const ESC_PROP = 2.80 + 0.03 * 2.80 + 0.6 * 0.08 + 0.02 * 0.10;   // proposta
+const ESC_TAB  = 3.00 + 0.03 * 3.00 + 0.6 * 0.08 + 0.02 * 0.10;   // tabela, sem proposta
+const PRE = { 5000: [1.50, 1.50], 10000: [1.50, 0.50], 15000: [1.25, 0.25], 50000: [1.09, 0.16] };
+const ANUAL = { 1000: [1.50, 0.25], 3000: [1.13, 0.21], 5000: [1.02, 0.17], 10000: [0.90, 0.15] };
+const opcoes = [
+  { nome: 'Escavador · proposta', cor: 'var(--esc)', mes: n => Math.max(2800, n * ESC_PROP) },
+  { nome: 'Escavador · tabela (R$ 3)', cor: 'var(--esc)', mes: n => n * ESC_TAB },
+  { nome: 'Judit · pré-pago R$ 15 mil', cor: 'var(--jud)', mes: n => n * (PRE[15000][0] + 0.6 * PRE[15000][1]) },
+  { nome: 'Judit · melhor plano anual', cor: 'var(--jud)', mes: n => Math.min(...Object.entries(ANUAL).map(([f, [u, c]]) => Math.max(+f, n * (u + 0.6 * c)))) },
+];
+const N = 1000, max = Math.max(...opcoes.map(o => o.mes(N) / N));
+document.getElementById('bars').innerHTML = opcoes.map(o => { const v = o.mes(N) / N;
+  return `<div class="bar"><span>${o.nome}</span><div class="track"><div class="fill" style="width:${v / max * 100}%;background:${o.cor}"></div></div><span class="v">${brl(v)}</span></div>`; }).join('');
+const vols = [500, 1000, 2000, 2800];
+document.getElementById('vol').innerHTML = `<tr><th>Opção</th>${vols.map(v => `<th class="n">${v.toLocaleString('pt-BR')} compras/mês</th>`).join('')}</tr>` +
+  opcoes.map(o => `<tr>${'<td>' + o.nome + '</td>'}${vols.map(v => { const m = o.mes(v), best = Math.min(...opcoes.map(x => x.mes(v))) === m;
+    return `<td class="n" style="${best ? 'background:var(--jud-bg);font-weight:700' : ''}">${brl(m)}<br><span class="muted small">${brl(m / v)}/compra</span></td>`; }).join('')}</tr>`).join('');
+</script>
+</body>
+</html>
