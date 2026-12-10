@@ -53,9 +53,8 @@
 
   <div class="card verdict" style="margin-top:18px">
     <h3>Resumo</h3>
-    <p style="margin:0">Pelos preços públicos, a <b class="jud">Judit custa cerca de metade do Escavador</b> em qualquer volume:
-      com 1.000 requisições/mês, <b>~R$ 1,40 por requisição</b> (pré-pago de R$ 15 mil) contra <b>~R$ 2,93</b> (proposta do Escavador).
-      <b>Falta testar a Judit</b> com os mesmos 15 clientes: o Escavador já foi validado e traz tudo o que as regras usam; a Judit ainda não.</p>
+    <p style="margin:0" id="resumo"></p>
+    <p style="margin:6px 0 0"><b>Falta testar a Judit</b> com os mesmos 15 clientes: o Escavador já foi validado e traz tudo o que as regras usam; a Judit ainda não.</p>
   </div>
 
   <h2>Simule (pré-pago da Judit)</h2>
@@ -63,8 +62,8 @@
     <div class="ctrls">
       <label>Pacote pré-pago da Judit
         <select id="pac">
-          <option value="5000">R$ 5 mil</option><option value="10000">R$ 10 mil</option>
-          <option value="15000" selected>R$ 15 mil</option><option value="50000">R$ 50 mil</option><option value="100000">R$ 100 mil</option>
+          <option value="5000" selected>R$ 5 mil</option><option value="10000">R$ 10 mil</option>
+          <option value="15000">R$ 15 mil</option><option value="50000">R$ 50 mil</option><option value="100000">R$ 100 mil</option>
         </select></label>
       <label>Requisições por mês <input type="number" id="n" value="1000" min="50" step="50"></label>
       <label>Vão ao Jurídico <span class="val" id="pjv"></span><input type="range" id="pj" min="0" max="100" step="5" value="20"></label>
@@ -136,6 +135,10 @@ function render() {
     <div><div class="k">O pacote dura</div><div class="v">${meses >= 24 ? '24+ meses' : meses.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' meses'}</div></div>`;
   $('tabPre').innerHTML = '<tr><th>Pacote</th><th>Consulta geral*</th><th>Detalhe do processo</th></tr>' +
     Object.entries(PRE).map(([k, [u, c]]) => `<tr class="${+k === pac ? 'best' : ''}"><td>${brl(+k).replace(',00', '')}</td><td class="n">${brl(u)}</td><td class="n">${brl(c)}</td></tr>`).join('');
+  const esc = opcoes[0].mes(N) / N, eco = 1 - preVar / esc;
+  $('resumo').innerHTML = `Com <b>${N.toLocaleString('pt-BR')} requisições/mês</b>, o pré-pago de <b>${brl(pac).replace(',00', '')}</b> da Judit sai a
+    <b class="jud">${brl(preVar)} por requisição</b>, contra <b class="esc">${brl(esc)}</b> na proposta do Escavador:
+    ${eco > 0 ? `<b class="jud">${Math.round(eco * 100)}% mais barato</b>` : `<b class="esc">${Math.round(-eco * 100)}% mais caro</b>`}.`;
   // tabela por volume
   const vols = [...new Set([500, 1000, 2000, 2800, N])].sort((a, b) => a - b);
   $('vol').innerHTML = `<tr><th>Opção</th>${vols.map(v => `<th class="n">${v.toLocaleString('pt-BR')} requisições/mês${v === N ? ' ◂' : ''}</th>`).join('')}</tr>` +
